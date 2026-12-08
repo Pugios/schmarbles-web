@@ -27,6 +27,8 @@
     <div id="tap-to-play" class="overlay">
       <div class="play"></div>
       <h1>TAP TO PLAY</h1>
+      <!-- iPhone: Safari cannot hide its bars for a web page; the game opens full screen from the Home Screen. -->
+      <p id="ios-tip"></p>
     </div>
 
     <!-- Phone held upright where the browser cannot turn the game itself: ask the player to turn it. -->
@@ -58,6 +60,17 @@
       var canFullscreen = !!(root.requestFullscreen || root.webkitRequestFullscreen)
         && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
 
+      // An iPhone's Safari has no full screen for a web page (only for videos): the only way is the Home Screen,
+      // where the game opens without any browser bars. The first screen says how, once per visit; a tap plays on.
+      var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
+      var iosTipShown = false;
+      if (isIPhone && !isInstalled && !canFullscreen) {
+        var german = /^de/i.test(navigator.language || "");
+        document.querySelector("#ios-tip").innerHTML = german
+          ? "Für Vollbild: tippe auf <b>Teilen</b> &#x2191; und dann <b>Zum Home-Bildschirm</b>.<br>Starte Schmarbles von dort."
+          : "For full screen: tap <b>Share</b> &#x2191;, then <b>Add to Home Screen</b>.<br>Start Schmarbles from there.";
+      }
+
       function isFullscreen() {
         return !!(document.fullscreenElement || document.webkitFullscreenElement);
       }
@@ -88,7 +101,8 @@
       }
 
       function update() {
-        var wantsTap = isPhone && !isInstalled && canFullscreen && !isFullscreen();
+        var wantsTap = isPhone && !isInstalled
+          && ((canFullscreen && !isFullscreen()) || (isIPhone && !canFullscreen && !iosTipShown));
         tapToPlay.classList.toggle("shown", wantsTap);
         rotate.classList.toggle("shown", isPhone && !wantsTap && isPortrait());
         fullscreenButton.style.display = !isPhone && canFullscreen && !isFullscreen() ? "block" : "none";
@@ -97,6 +111,12 @@
 
       tapToPlay.addEventListener("click", function (e) {
         e.preventDefault();
+        if (isIPhone && !canFullscreen) {
+          // Nothing to ask the browser for: the tip was read, play on.
+          iosTipShown = true;
+          update();
+          return;
+        }
         enterFullscreen();
         // If the browser refuses, let the player in anyway.
         setTimeout(function () { if (!isFullscreen()) { canFullscreen = false; update(); } }, 600);
@@ -130,12 +150,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/7e6b99a91f8059ab009cb040133d9146.loader.js";
+      var loaderUrl = buildUrl + "/88db4ff3762ee32c9465aa4cc4e5120f.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/45e24ba3ad90efb0aeff8c3cde70d195.data.unityweb",
-        frameworkUrl: buildUrl + "/4c632756f7ca08637c8050fca8083e41.framework.js.unityweb",
-        codeUrl: buildUrl + "/d10502225e42cdef28e50f78a8c49e68.wasm.unityweb",
+        dataUrl: buildUrl + "/6b1482ebb9d522963127a44b04048673.data.unityweb",
+        frameworkUrl: buildUrl + "/8a434ed8421f21b23eb26215e7bb9e6d.framework.js.unityweb",
+        codeUrl: buildUrl + "/d1aa0d291eda3aa422e62fcc5259750a.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Schmarbles",
