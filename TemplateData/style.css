@@ -63,8 +63,111 @@ html, body {
 .overlay.shown { display: flex; }
 .overlay h1 { margin: 0; font-size: 28px; letter-spacing: 2px; color: #ffc832; }
 .overlay p { margin: 0; font-size: 16px; opacity: .8; }
-#ios-tip { max-width: 420px; line-height: 1.5; }
-#ios-tip:empty { display: none; }
+/* iPhone: how to add the game to the Home Screen (the only way it plays full screen there). */
+#ios-install {
+  z-index: 25;
+  background: #14121f;
+  gap: 14px;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+           max(56px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+#ios-install .app-icon { width: 76px; height: 76px; border-radius: 18px; box-shadow: 0 6px 24px rgba(255, 200, 50, .25); }
+#ios-install h1 { font-size: 26px; }
+#ios-install .lead { max-width: 360px; line-height: 1.4; font-size: 15px; }
+#ios-install .steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, 100%);
+  text-align: left;
+}
+#ios-install .steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #2c2840;
+  font-size: 16px;
+  line-height: 1.3;
+}
+#ios-install .steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: #ffc832;
+  color: #14121f;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#ios-install .steps b { color: #ffc832; }
+#ios-install .icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #fff;
+  color: #0a84ff; /* iOS's own blue, so it looks like the button to find */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#ios-install .icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#ios-install .icon svg .dot { fill: currentColor; stroke: none; }
+#ios-install .icon img { width: 38px; height: 38px; border-radius: 10px; }
+#ios-skip {
+  margin-top: 4px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, .6);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+/* A bouncing arrow at Safari's toolbar (only held upright, where the toolbar is at the bottom). */
+#ios-install .pointer { display: none; }
+@media (orientation: portrait) {
+  #ios-install.point-middle .pointer, #ios-install.point-right .pointer {
+    display: block;
+    position: fixed;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 24px solid #ffc832;
+    animation: point 1s ease-in-out infinite;
+  }
+  #ios-install.point-middle .pointer { left: calc(50% - 16px); }
+  #ios-install.point-right .pointer { right: 22px; }
+}
+@keyframes point {
+  0%, 100% { transform: translateY(-10px); }
+  50% { transform: translateY(0); }
+}
+
+/* Held sideways a phone is short: drop the icon and the lead, and tighten everything. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #ios-install { gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  #ios-install .app-icon, #ios-install .lead { display: none; }
+  #ios-install h1 { font-size: 22px; }
+  #ios-install .steps { gap: 6px; width: min(460px, 100%); }
+  #ios-install .steps li { padding: 6px 12px; font-size: 15px; }
+  #ios-install .icon, #ios-install .icon img { width: 30px; height: 30px; }
+  #ios-install .icon svg { width: 22px; height: 22px; }
+  #ios-skip { margin-top: 0; padding: 4px 12px; }
+}
 
 #rotate { z-index: 30; background: #14121f; }
 #rotate .phone {

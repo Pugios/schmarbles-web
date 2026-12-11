@@ -27,8 +27,17 @@
     <div id="tap-to-play" class="overlay">
       <div class="play"></div>
       <h1>TAP TO PLAY</h1>
-      <!-- iPhone: Safari cannot hide its bars for a web page; the game opens full screen from the Home Screen. -->
-      <p id="ios-tip"></p>
+    </div>
+
+    <!-- iPhone: no browser there can hide its bars for a web page; the game only plays full screen from the Home
+         Screen. This screen shows how, step by step, for the browser it is in (filled in below). -->
+    <div id="ios-install" class="overlay">
+      <img class="app-icon" src="TemplateData/icon.png" alt="">
+      <h1 id="ios-title"></h1>
+      <p class="lead" id="ios-lead"></p>
+      <ol class="steps" id="ios-steps"></ol>
+      <button type="button" id="ios-skip"></button>
+      <div class="pointer"></div>
     </div>
 
     <!-- Phone held upright where the browser cannot turn the game itself: ask the player to turn it. -->
@@ -60,15 +69,74 @@
       var canFullscreen = !!(root.requestFullscreen || root.webkitRequestFullscreen)
         && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
 
-      // An iPhone's Safari has no full screen for a web page (only for videos): the only way is the Home Screen,
-      // where the game opens without any browser bars. The first screen says how, once per visit; a tap plays on.
+      // An iPhone has no full screen for a web page in any browser (only for videos): the only way is the Home
+      // Screen, where the game opens without any browser bars. Until the player adds it (or chooses to play in the
+      // browser anyway, remembered for this tab) the install screen stands in front of the game.
       var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
-      var iosTipShown = false;
-      if (isIPhone && !isInstalled && !canFullscreen) {
+      var installSkipped = false;
+      try { installSkipped = sessionStorage.getItem("schmarbles-install-skipped") === "1"; } catch (e) {}
+      var wantsInstall = isIPhone && !isInstalled && !canFullscreen;
+      if (wantsInstall) fillInstallScreen();
+
+      function fillInstallScreen() {
+        var ua = navigator.userAgent;
         var german = /^de/i.test(navigator.language || "");
-        document.querySelector("#ios-tip").innerHTML = german
-          ? "Für Vollbild: tippe auf <b>Teilen</b> &#x2191; und dann <b>Zum Home-Bildschirm</b>.<br>Starte Schmarbles von dort."
-          : "For full screen: tap <b>Share</b> &#x2191;, then <b>Add to Home Screen</b>.<br>Start Schmarbles from there.";
+        // Which browser: an app's own browser (Instagram, Facebook, TikTok...) cannot add to the Home Screen at all;
+        // Chrome, Firefox and Edge can, from their Share; Safari 26 hides Share behind its "..." button.
+        var kind = /FBAN|FBAV|FB_IAB|Instagram|Snapchat|TikTok|musical_ly|BytedanceWebview|Line\/|LinkedInApp|Twitter|Pinterest|GSA\//.test(ua) ? "inapp"
+          : /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua) ? "other"
+          : "safari";
+        var safariVersion = parseInt((ua.match(/Version\/(\d+)/) || [])[1] || "0", 10);
+        var newSafari = kind === "safari" && safariVersion >= 26;
+
+        var share = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M8 10H6v11h12V10h-2"/></svg>';
+        var plus = '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+        var dots = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle class="dot" cx="8" cy="12" r="1.2"/><circle class="dot" cx="12" cy="12" r="1.2"/><circle class="dot" cx="16" cy="12" r="1.2"/></svg>';
+        var compass = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>';
+        var icon = '<img src="TemplateData/icon.png" alt="">';
+
+        var t = german ? {
+          title: "SPIEL IM VOLLBILD",
+          lead: "Schmarbles läuft auf dem iPhone nur vom Home-Bildschirm aus im Vollbild.",
+          share: newSafari ? "Tippe auf <b>&middot;&middot;&middot;</b> und dann auf <b>Teilen</b>"
+            : kind === "other" ? "Tippe auf <b>Teilen</b> (neben der Adresse oder im Menü)"
+            : "Tippe auf <b>Teilen</b>",
+          add: "Wähle <b>Zum Home-Bildschirm</b>",
+          open: "Tippe auf <b>Hinzufügen</b> und starte <b>Schmarbles</b> von deinem Home-Bildschirm",
+          inappTitle: "IN SAFARI ÖFFNEN",
+          inappLead: "In dieser App kann Schmarbles nicht zum Home-Bildschirm. Öffne es zuerst in Safari:",
+          inappMenu: "Tippe auf <b>&middot;&middot;&middot;</b> oder das Kompass-Symbol",
+          inappSafari: "Wähle <b>In Safari öffnen</b> (oder <b>Im Browser öffnen</b>)",
+          inappThen: "Füge Schmarbles dort zum Home-Bildschirm hinzu",
+          skip: "Trotzdem im Browser spielen"
+        } : {
+          title: "PLAY FULL SCREEN",
+          lead: "On iPhone, Schmarbles plays full screen from your Home Screen.",
+          share: newSafari ? "Tap <b>&middot;&middot;&middot;</b>, then <b>Share</b>"
+            : kind === "other" ? "Tap <b>Share</b> (by the address bar, or in the menu)"
+            : "Tap <b>Share</b> in the toolbar",
+          add: "Choose <b>Add to Home Screen</b>",
+          open: "Tap <b>Add</b>, then start <b>Schmarbles</b> from your Home Screen",
+          inappTitle: "OPEN IN SAFARI",
+          inappLead: "This app's browser cannot add Schmarbles to your Home Screen. Open it in Safari first:",
+          inappMenu: "Tap <b>&middot;&middot;&middot;</b> or the compass icon",
+          inappSafari: "Choose <b>Open in Safari</b> (or <b>Open in browser</b>)",
+          inappThen: "Add Schmarbles to your Home Screen from there",
+          skip: "Play in the browser anyway"
+        };
+
+        function step(svg, text) { return '<li><span class="icon">' + svg + '</span><span>' + text + '</span></li>'; }
+        var steps = kind === "inapp"
+          ? step(dots, t.inappMenu) + step(compass, t.inappSafari) + step(plus, t.inappThen)
+          : step(newSafari ? dots : share, t.share) + step(plus, t.add) + step(icon, t.open);
+        document.querySelector("#ios-title").textContent = kind === "inapp" ? t.inappTitle : t.title;
+        document.querySelector("#ios-lead").textContent = kind === "inapp" ? t.inappLead : t.lead;
+        document.querySelector("#ios-steps").innerHTML = steps;
+        document.querySelector("#ios-skip").textContent = t.skip;
+
+        // Safari's own toolbar is at the bottom when held upright: an arrow bounces towards Share (Safari 26: "...").
+        var install = document.querySelector("#ios-install");
+        if (kind === "safari") install.classList.add(newSafari ? "point-right" : "point-middle");
       }
 
       function isFullscreen() {
@@ -101,22 +169,25 @@
       }
 
       function update() {
-        var wantsTap = isPhone && !isInstalled
-          && ((canFullscreen && !isFullscreen()) || (isIPhone && !canFullscreen && !iosTipShown));
+        var showInstall = wantsInstall && !installSkipped;
+        var wantsTap = isPhone && !isInstalled && !showInstall && canFullscreen && !isFullscreen();
+        installScreen.classList.toggle("shown", showInstall);
         tapToPlay.classList.toggle("shown", wantsTap);
-        rotate.classList.toggle("shown", isPhone && !wantsTap && isPortrait());
+        rotate.classList.toggle("shown", isPhone && !wantsTap && !showInstall && isPortrait());
         fullscreenButton.style.display = !isPhone && canFullscreen && !isFullscreen() ? "block" : "none";
-        if (!wantsTap) canvas.focus();
+        if (!wantsTap && !showInstall) canvas.focus();
       }
+
+      var installScreen = document.querySelector("#ios-install");
+      document.querySelector("#ios-skip").addEventListener("click", function (e) {
+        e.preventDefault();
+        installSkipped = true;
+        try { sessionStorage.setItem("schmarbles-install-skipped", "1"); } catch (e) {}
+        update();
+      });
 
       tapToPlay.addEventListener("click", function (e) {
         e.preventDefault();
-        if (isIPhone && !canFullscreen) {
-          // Nothing to ask the browser for: the tip was read, play on.
-          iosTipShown = true;
-          update();
-          return;
-        }
         enterFullscreen();
         // If the browser refuses, let the player in anyway.
         setTimeout(function () { if (!isFullscreen()) { canFullscreen = false; update(); } }, 600);
