@@ -132,6 +132,28 @@
       document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
       document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
 
+      // iPhone: typing a code focuses Unity's text field, and Safari pans the whole page up to show it, taking the
+      // game's own code box (at the top of the screen) out of sight. Pan it back; if Safari will not, move the game
+      // down by as much, so its top stays at the top of what is visible.
+      function keepPageInPlace() {
+        if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        if (document.body.scrollTop) document.body.scrollTop = 0;
+        if (root.scrollTop) root.scrollTop = 0;
+        var offset = window.visualViewport ? Math.max(0, window.visualViewport.offsetTop) : 0;
+        canvas.style.transform = offset > 0.5 ? "translateY(" + offset + "px)" : "";
+      }
+      window.addEventListener("scroll", keepPageInPlace);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("scroll", keepPageInPlace);
+        window.visualViewport.addEventListener("resize", keepPageInPlace);
+      }
+      document.addEventListener("focusin", function () {
+        keepPageInPlace();
+        setTimeout(keepPageInPlace, 50);
+        setTimeout(keepPageInPlace, 350);
+      });
+      document.addEventListener("focusout", function () { setTimeout(keepPageInPlace, 50); });
+
       update();
 
       function unityShowBanner(msg, type) {
@@ -150,12 +172,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/03d85d8a6f41e0b5dd06adc2f4baf66d.loader.js";
+      var loaderUrl = buildUrl + "/3f46acf3c3608d0a851b00b7c389a4d9.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/b32593c1007324e294700b463acb2a42.data.unityweb",
+        dataUrl: buildUrl + "/4a11b14761b9025db4a968870569a66c.data.unityweb",
         frameworkUrl: buildUrl + "/1263aa72f62a9fcbf5cd4c2329d961cb.framework.js.unityweb",
-        codeUrl: buildUrl + "/13b3018d5a174b6af1f6155eb5947cda.wasm.unityweb",
+        codeUrl: buildUrl + "/6e253be9f4682c8234675ebb268a5ad1.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Schmarbles",
