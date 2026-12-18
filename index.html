@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+    <!-- interactive-widget: a phone's keyboard lies over the game; the page neither shrinks nor moves for it (Android). -->
     <meta name="theme-color" content="#14121f">
     <!-- Added to the home screen, the game opens full screen with no browser bars (iPhone and Android). -->
     <meta name="mobile-web-app-capable" content="yes">
@@ -168,6 +169,12 @@
         } catch (e) {}
       }
 
+      // Unity's text field, which the phone's keyboard types into, has the focus.
+      function isTyping() {
+        var active = document.activeElement;
+        return !!active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+      }
+
       function update() {
         var showInstall = wantsInstall && !installSkipped;
         var wantsTap = isPhone && !isInstalled && !showInstall && canFullscreen && !isFullscreen();
@@ -175,7 +182,8 @@
         tapToPlay.classList.toggle("shown", wantsTap);
         rotate.classList.toggle("shown", isPhone && !wantsTap && !showInstall && isPortrait());
         fullscreenButton.style.display = !isPhone && canFullscreen && !isFullscreen() ? "block" : "none";
-        if (!wantsTap && !showInstall) canvas.focus();
+        // Not while a code is typed: the keyboard opening can resize the page, and taking the focus would end the typing.
+        if (!wantsTap && !showInstall && !isTyping()) canvas.focus();
       }
 
       var installScreen = document.querySelector("#ios-install");
@@ -206,7 +214,10 @@
       // iPhone: typing a code focuses Unity's text field, and Safari pans the whole page up to show it, taking the
       // game's own code box (at the top of the screen) out of sight. Pan it back; if Safari will not, move the game
       // down by as much, so its top stays at the top of what is visible.
+      var pansForKeyboard = isPhone && !/Android/i.test(navigator.userAgent);
       function keepPageInPlace() {
+        // Android's keyboard lies over the page: moving the game there would push it out of sight.
+        if (!pansForKeyboard) return;
         if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
         if (document.body.scrollTop) document.body.scrollTop = 0;
         if (root.scrollTop) root.scrollTop = 0;
@@ -243,12 +254,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/b2c80c943bda79943da754f83dc24f4f.loader.js";
+      var loaderUrl = buildUrl + "/2036dcd6f01e6c33dd4e013578cd9e12.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/cb2c3b4a70e5a2cb2c394de0853bf15c.data.unityweb",
-        frameworkUrl: buildUrl + "/24f9d38008876b2aed63fa8d20ceaa20.framework.js.unityweb",
-        codeUrl: buildUrl + "/855ae8bf62cb7e42fcfe8fdd4b465c0b.wasm.unityweb",
+        dataUrl: buildUrl + "/1b3b1716b1deadaabac11e3c74760830.data.unityweb",
+        frameworkUrl: buildUrl + "/aeb2dc2d34ac8083260e3662729b7486.framework.js.unityweb",
+        codeUrl: buildUrl + "/954298afd43c6a2faffd658711d7a79e.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Schmarbles",
