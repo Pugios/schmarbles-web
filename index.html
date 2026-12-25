@@ -19,6 +19,8 @@
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
 
+    <!-- The same picture as the game's own loading screen (Assets/Prefabs/UI/LoadingScreen.prefab), which takes over
+         once the game runs. Change both together. -->
     <div id="loading">
       <img src="TemplateData/icon.png" alt="">
       <div class="bar"><div class="fill"></div></div>
@@ -254,12 +256,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/4bf1b451bb6982a7c9f7352168d9714e.loader.js";
+      var loaderUrl = buildUrl + "/d6b9c800f4e04876211c1050d5f0cf2c.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/017f8c9d2178e41cbcda1e296937bc39.data.unityweb",
-        frameworkUrl: buildUrl + "/0a916cfc62dc66fa7bd09598b9703a99.framework.js.unityweb",
-        codeUrl: buildUrl + "/9d31256e0c0cde4c556cce90882ef631.wasm.unityweb",
+        dataUrl: buildUrl + "/92d23a4633e238af722c3da4c67eec63.data.unityweb",
+        frameworkUrl: buildUrl + "/e454574a0bfbfc9d5fa094ed81a3a6e1.framework.js.unityweb",
+        codeUrl: buildUrl + "/29c5adadc414c2859eb655c0563b779e.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Schmarbles",
@@ -269,11 +271,14 @@
         autoSyncPersistentDataPath: true,
       };
 
+      // How full the bar is when the game takes over and fills the rest (Web Starts At on LoadingScreen.prefab).
+      var gameStartsAt = 0.9;
+
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = function () {
         createUnityInstance(canvas, config, function (progress) {
-          document.querySelector("#loading .fill").style.width = 100 * progress + "%";
+          document.querySelector("#loading .fill").style.width = 100 * gameStartsAt * progress + "%";
         }).then(function () {
           document.querySelector("#loading").style.display = "none";
           update();
